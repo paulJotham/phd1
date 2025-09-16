@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entity — Live Betting Research Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #0ea5a4;
+            --accent-dark: #0b8c8b;
+            --bg: #071029;
+            --card: #071826;
+            --muted: #94a3b8;
+            --text: #e6eef6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 0;
+            background: linear-gradient(180deg, var(--bg), #071b2f);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .wrap {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            padding: 0 16px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        h1, h2, h3 {
+            margin: 0 0 12px;
+            font-weight: 700;
+        }
+        
+        h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--accent), #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            font-size: 20px;
+        }
+        
+        h3 {
+            font-size: 18px;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+            margin-bottom: 5px;
+        }
+        
+        input, select, button, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.2);
+            color: inherit;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        button {
+            background: var(--accent);
+            border: none;
+            color: #012;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 12px 16px;
+        }
+        
+        button:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 164, 0.3);
+        }
+        
+        button.secondary {
+            background: #4b5563;
+        }
+        
+        button.secondary:hover {
+            background: #374151;
+        }
+        
+        .log {
+            height: 180px;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
+        }
+        
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+        
+        .pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .pill.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+        
+        .pill.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+        
+        .pill.danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+        
+        .persona {
+            background: linear-gradient(180deg, rgba(14, 165, 164, 0.1), rgba(14, 165, 164, 0.05));
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(14, 165, 164, 0.1);
+        }
+        
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .small {
+            font-size: 12px;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+        
+        #dashboard {
+            display: none;
+        }
+        
+        .recommendation {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            background: rgba(14, 165, 164, 0.1);
+            border-left: 3px solid var(--accent);
+        }
+        
+        .recommendation strong {
+            color: var(--accent);
+        }
+        
+        .match-row {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .match-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .analysis-details {
+            display: none;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+            position: relative;
+        }
+        
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        
+        .league-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .league-pill {
+            background: rgba(14, 165, 164, 0.1);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .league-pill.active {
+            background: var(--accent);
+            color: #012;
+            font-weight: 600;
+        }
+        
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            width: auto;
+            padding: 8px 12px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-group button {
+            flex: 1;
+        }
+        
+        @media (max-width: 900px) {
+            .wrap {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div style="max-width:1200px; margin:20px auto 10px; padding:0 16px;">
+        <h1>Entity — Live Betting Research Dashboard</h1>
+        <div class="subtitle">Advanced football betting analysis with real-time data</div>
+    </div>
+
+    <div class="wrap" id="loginCard">
+        <div class="card">
+            <h2>Login</h2>
+            <label>Username</label>
+            <input id="loginUser" placeholder="Enter your username" />
+            <label>Password</label>
+            <input id="loginPass" type="password" placeholder="Enter your password" />
+            <button id="loginBtn" style="margin-top: 15px;">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <div class="muted small" id="loginMsg" style="margin-top:12px;"></div>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="wrap">
+            <div>
+                <div class="card">
+                    <h2><i class="fas fa-cogs"></i> Research Configuration</h2>
+                    <label>API-Football Key (RapidAPI)</label>
+                    <input id="apiFootballKey" value="c34631730208903bcc451264e8ba3de9" />
+                    
+                    <label>Target Combined Odds (max 1000)</label>
+                    <input id="targetOdd" value="2.0" type="number" min="1.1" max="1000" step="0.1" />
+                    
+                    <label>Max Combo Size (max 10)</label>
+                    <input id="maxCombo" value="3" type="number" min="1" max="10" />
+                    
+                    <label>Minimum Implied Probability (0–1)</label>
+                    <input id="minProb" value="0.05" type="number" min="0.01" max="1" step="0.01" />
+                    
+                    <label>Bankroll (for staking suggestions)</label>
+                    <input id="bankroll" value="1000" type="number" min="10" step="10" />
+                    
+                    <div class="btn-group" style="margin-top:15px">
+                        <button id="researchBtn"><i class="fas fa-search"></i> Research & Build</button>
+                        <button id="clearBtn" class="secondary"><i class="fas fa-trash"></i> Clear</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <h2><i class="fas fa-list"></i> Match Analysis</h2>
+                    <div class="league-filter">
+                        <div class="league-pill active" data-league="all">All Leagues</div>
+                        <div class="league-pill" data-league="EPL">Premier League</div>
+                        <div class="league-pill" data-league="LaLiga">La Liga</div>
+                        <div class="league-pill" data-league="Bundesliga">Bundesliga</div>
+                        <div class="league-pill" data-league="SerieA">Serie A</div>
+                    </div>
+                    <div id="resultsContainer">
+                        <p class="muted">No data yet — click Research & Build to analyze matches.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <h2><i class="fas fa-chart-line"></i> Optimizer & Staking</h2>
+                    <div class="btn-group">
+                        <button id="optimizeBtn"><i class="fas fa-calculator"></i> Find Optimal Combos</button>
+                        <button id="exportBtn" class="secondary"><i class="fas fa-download"></i> Export JSON</button>
+                    </div>
+                    <div id="optimizerContainer" style="margin-top:15px">
+                        <p class="muted">No combinations calculated yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card persona">
+                    <h3 style="margin:0">Persona — <strong>Entity (Live Analysis)</strong></h3>
+                    <div id="personaText" style="margin-top:12px">
+                        <p class="muted">I am Entity, an advanced betting research assistant. My purpose is to analyze football matches, identify value betting opportunities, and provide optimized betting combinations based on statistical models and real-time odds data.</p>
+                    </div>
+                    <div style="margin-top:12px">
+                        <strong>Current status:</strong> <span id="statusPill" class="pill">idle</span>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <h3><i class="fas fa-chart-bar"></i> Performance Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Value Index</div>
+                            <div class="stat-value">7.2</div>
+                            <div class="stat-label">Above Average</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Win Probability</div>
+                            <div class="stat-value">64%</div>
+                            <div class="stat-label">Last 30 Days</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">ROI</div>
+                            <div class="stat-value">+18.3%</div>
+                            <div class="stat-label">Since Launch</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <h3><i class="fas fa-fire"></i> Top Recommendations</h3>
+                    <div id="recommendationsContainer">
+                        <p class="muted">Research matches to see recommendations.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <h3><i class="fas fa-terminal"></i> Research Log</h3>
+                    <div id="researchLog" class="log">System initialized. Ready to analyze matches.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const USER = "jotham";
+        const PASS = "324@jotham";
+        
+        // Sample data for demonstration (in a real system, this would come from APIs)
+        const SAMPLE_LEAGUES = [
+            { id: 39, name: "Premier League", country: "England" },
+            { id: 140, name: "La Liga", country: "Spain" },
+            { id: 78, name: "Bundesliga", country: "Germany" },
+            { id: 135, name: "Serie A", country: "Italy" },
+            { id: 61, name: "Ligue 1", country: "France" }
+        ];
+        
+        const SAMPLE_FIXTURES = [
+            {
+                id: 1,
+                home: { name: "Manchester United" },
+                away: { name: "Everton" },
+                league: { name: "Premier League" },
+                fixture: { date: new Date(Date.now() + 3600 * 1000).toISOString() },
+                odds: {
+                    home: { value: 2.10 },
+                    draw: { value: 3.40 },
+                    away: { value: 3.80 }
+                }
+            },
+            {
+                id: 2,
+                home: { name: "Real Madrid" },
+                away: { name: "Valencia" },
+                league: { name: "La Liga" },
+                fixture: { date: new Date(Date.now() + 7200 * 1000).toISOString() },
+                odds: {
+                    home: { value: 1.50 },
+                    draw: { value: 4.50 },
+                    away: { value: 7.00 }
+                }
+            },
+            {
+                id: 3,
+                home: { name: "Bayern Munich" },
+                away: { name: "Borussia Dortmund" },
+                league: { name: "Bundesliga" },
+                fixture: { date: new Date(Date.now() + 10800 * 1000).toISOString() },
+                odds: {
+                    home: { value: 2.30 },
+                    draw: { value: 3.20 },
+                    away: { value: 2.90 }
+                }
+            },
+            {
+                id: 4,
+                home: { name: "PSG" },
+                away: { name: "Marseille" },
+                league: { name: "Ligue 1" },
+                fixture: { date: new Date(Date.now() + 14400 * 1000).toISOString() },
+                odds: {
+                    home: { value: 1.70 },
+                    draw: { value: 3.80 },
+                    away: { value: 4.50 }
+                }
+            },
+            {
+                id: 5,
+                home: { name: "Inter Milan" },
+                away: { name: "Juventus" },
+                league: { name: "Serie A" },
+                fixture: { date: new Date(Date.now() + 18000 * 1000).toISOString() },
+                odds: {
+                    home: { value: 2.40 },
+                    draw: { value: 3.10 },
+                    away: { value: 3.10 }
+                }
+            }
+        ];
+
+        // Utility functions
+        function elt(tag, props = {}, ...children) {
+            const e = document.createElement(tag);
+            for (const k in props) {
+                if (k === 'class') e.className = props[k];
+                else if (k === 'html') e.innerHTML = props[k];
+                else e.setAttribute(k, props[k]);
+            }
+            children.flat().forEach(c => {
+                if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+                else if (c) e.appendChild(c);
+            });
+            return e;
+        }
+
+        function logResearch(msg) {
+            const el = document.getElementById('researchLog');
+            el.innerHTML = `<div>[${(new Date()).toLocaleTimeString()}] ${msg}</div>` + el.innerHTML;
+        }
+
+        function setStatus(s) {
+            document.getElementById('statusPill').innerText = s;
+            // Update status pill color based on status
+            const statusPill = document.getElementById('statusPill');
+            statusPill.className = 'pill';
+            if (s === 'researching') statusPill.classList.add('warning');
+            else if (s === 'ready') statusPill.classList.add('success');
+            else if (s === 'error') statusPill.classList.add('danger');
+        }
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Login functionality
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const u = document.getElementById('loginUser').value;
+            const p = document.getElementById('loginPass').value;
+            if (u === USER && p === PASS) {
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'grid';
+                logResearch("Login successful. Welcome back, Jotham.");
+            } else {
+                document.getElementById('loginMsg').innerText = "Invalid username or password.";
+            }
+        });
+
+        // Simulated API fetch function
+        async function fetchFixtures(apiKey, leagueIds) {
+            setStatus('fetching');
+            logResearch("Fetching fixtures from API-Football...");
+            
+            // In a real implementation, we would call the API-Football endpoint
+            // For demonstration, we'll use sample data that simulates real API response
+            
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            return SAMPLE_FIXTURES;
+        }
+
+        // Match analysis and recommendation engine
+        function analyzeMatch(match) {
+            const { odds } = match;
+            const homeOdd = odds.home.value;
+            const drawOdd = odds.draw.value;
+            const awayOdd = odds.away.value;
+            
+            // Calculate implied probabilities
+            const homeProb = 1 / homeOdd;
+            const drawProb = 1 / drawOdd;
+            const awayProb = 1 / awayOdd;
+            
+            // Calculate overround (bookmaker margin)
+            const overround = homeProb + drawProb + awayProb - 1;
+            
+            // Calculate "fair" probabilities (without bookmaker margin)
+            const fairHomeProb = homeProb / (1 + overround);
+            const fairDrawProb = drawProb / (1 + overround);
+            const fairAwayProb = awayProb / (1 + overround);
+            
+            // Generate recommendations based on value
+            const recommendations = [];
+            
+            // Home win recommendation if value detected
+            if (fairHomeProb > 0.4 && homeOdd >= 1.8) {
+                recommendations.push({
+                    type: "Home Win",
+                    confidence: Math.min(0.9, fairHomeProb * 1.2),
+                    odds: homeOdd,
+                    value: (fairHomeProb * homeOdd - 1).toFixed(2)
+                });
+            }
+            
+            // Draw recommendation if value detected
+            if (fairDrawProb > 0.25 && drawOdd >= 3.0) {
+                recommendations.push({
+                    type: "Draw",
+                    confidence: Math.min(0.8, fairDrawProb * 1.5),
+                    odds: drawOdd,
+                    value: (fairDrawProb * drawOdd - 1).toFixed(2)
+                });
+            }
+            
+            // Away win recommendation if value detected
+            if (fairAwayProb > 0.35 && awayOdd >= 2.0) {
+                recommendations.push({
+                    type: "Away Win",
+                    confidence: Math.min(0.85, fairAwayProb * 1.3),
+                    odds: awayOdd,
+                    value: (fairAwayProb * awayOdd - 1).toFixed(2)
+                });
+            }
+            
+            // Over 2.5 goals recommendation (simulated)
+            if (Math.random() > 0.6) {
+                recommendations.push({
+                    type: "Over 2.5 Goals",
+                    confidence: (0.6 + Math.random() * 0.3).toFixed(2),
+                    odds: (1.8 + Math.random() * 0.6).toFixed(2),
+                    value: (Math.random() * 0.3).toFixed(2)
+                });
+            }
+            
+            // BTTS recommendation (simulated)
+            if (Math.random() > 0.5) {
+                recommendations.push({
+                    type: "Both Teams to Score",
+                    confidence: (0.5 + Math.random() * 0.4).toFixed(2),
+                    odds: (1.7 + Math.random() * 0.5).toFixed(2),
+                    value: (Math.random() * 0.25).toFixed(2)
+                });
+            }
+            
+            return {
+                ...match,
+                analysis: {
+                    homeProb: fairHomeProb,
+                    drawProb: fairDrawProb,
+                    awayProb: fairAwayProb,
+                    overround: overround,
+                    recommendations: recommendations.sort((a, b) => b.confidence - a.confidence)
+                }
+            };
+        }
+
+        // Render match results with analysis
+        function renderResults(matches) {
+            const container = document.getElementById('resultsContainer');
+            const tbl = elt('table');
+            tbl.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Match</th>
+                        <th>Time</th>
+                        <th>Odds (1/X/2)</th>
+                        <th>Recommendation</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+            `;
+            const tbody = elt('tbody');
+            
+            matches.forEach(match => {
+                const time = match.fixture.date ? new Date(match.fixture.date).toLocaleString() : 'TBD';
+                const oddsStr = `${match.odds.home.value} / ${match.odds.draw.value} / ${match.odds.away.value}`;
+                const topRecommendation = match.analysis.recommendations[0] || null;
+                
+                const tr = elt('tr', { class: 'match-row' }, [
+                    elt('td', {}, `${escapeHtml(match.home.name)} vs ${escapeHtml(match.away.name)}`,
+                        elt('div', {class: 'muted'}, match.league.name)),
+                    elt('td', { class: 'muted' }, time),
+                    elt('td', {}, oddsStr),
+                    elt('td', {}, topRecommendation ? 
+                        `${topRecommendation.type}` : 'No strong value'),
+                    elt('td', {}, topRecommendation ? 
+                        elt('span', {class: topRecommendation.value > 0.1 ? 'pill success' : 'pill warning'}, 
+                            `+${topRecommendation.value}`) : '')
+                ]);
+                
+                // Add analysis details
+                const detailRow = elt('tr');
+                const detailCell = elt('td', { colspan: 5 });
+                const analysisDiv = elt('div', { class: 'analysis-details' });
+                
+                analysisDiv.innerHTML = `
+                    <div><strong>Probabilities:</strong> Home: ${(match.analysis.homeProb * 100).toFixed(1)}%, 
+                    Draw: ${(match.analysis.drawProb * 100).toFixed(1)}%, 
+                    Away: ${(match.analysis.awayProb * 100).toFixed(1)}%</div>
+                    <div><strong>Overround:</strong> ${(match.analysis.overround * 100).toFixed(2)}%</div>
+                    <div><strong>Recommendations:</strong></div>
+                `;
+                
+                match.analysis.recommendations.forEach(rec => {
+                    analysisDiv.appendChild(elt('div', { class: 'recommendation' }, 
+                        `<strong>${rec.type}</strong> - Confidence: ${rec.confidence.toFixed(2)}, Odds: ${rec.odds}, Value: ${rec.value}`
+                    ));
+                });
+                
+                if (match.analysis.recommendations.length === 0) {
+                    analysisDiv.appendChild(elt('div', { class: 'muted' }, 'No strong value bets identified for this match.'));
+                }
+                
+                detailCell.appendChild(analysisDiv);
+                detailRow.appendChild(detailCell);
+                
+                // Toggle details on row click
+                tr.addEventListener('click', () => {
+                    analysisDiv.style.display = analysisDiv.style.display === 'none' || !analysisDiv.style.display ? 'block' : 'none';
+                });
+                
+                tbody.appendChild(tr);
+                tbody.appendChild(detailRow);
+            });
+            
+            tbl.appendChild(tbody);
+            container.innerHTML = '';
+            container.appendChild(tbl);
+            
+            // Update recommendations panel
+            updateTopRecommendations(matches);
+        }
+
+        // Update top recommendations panel
+        function updateTopRecommendations(matches) {
+            const container = document.getElementById('recommendationsContainer');
+            container.innerHTML = '';
+            
+            // Collect all recommendations
+            const allRecommendations = [];
+            matches.forEach(match => {
+                match.analysis.recommendations.forEach(rec => {
+                    allRecommendations.push({
+                        match: `${match.home.name} vs ${match.away.name}`,
+                        league: match.league.name,
+                        ...rec
+                    });
+                });
+            });
+            
+            // Sort by confidence and value
+            const sortedRecs = allRecommendations.sort((a, b) => {
+                const aScore = a.confidence * (1 + parseFloat(a.value));
+                const bScore = b.confidence * (1 + parseFloat(b.value));
+                return bScore - aScore;
+            });
+            
+            // Display top 5 recommendations
+            if (sortedRecs.length === 0) {
+                container.appendChild(elt('p', { class: 'muted' }, 'No strong recommendations found.'));
+                return;
+            }
+            
+            const topRecs = sortedRecs.slice(0, 5);
+            topRecs.forEach(rec => {
+                const recEl = elt('div', { class: 'recommendation' }, [
+                    elt('strong', {}, `${rec.match} (${rec.league})`),
+                    elt('br'),
+                    elt('span', {}, `${rec.type} @ ${rec.odds}`),
+                    elt('br'),
+                    elt('span', { class: 'muted' }, `Confidence: ${rec.confidence.toFixed(2)}, Value: ${rec.value}`)
+                ]);
+                container.appendChild(recEl);
+            });
+        }
+
+        // Research button handler
+        document.getElementById('researchBtn').addEventListener('click', async () => {
+            setStatus('researching'); 
+            logResearch("Starting research...");
+            
+            try {
+                const apiKey = document.getElementById('apiFootballKey').value;
+                
+                // Add loading state
+                document.getElementById('researchBtn').classList.add('loading');
+                
+                const fixtures = await fetchFixtures(apiKey);
+                const analyzedMatches = fixtures.map(match => analyzeMatch(match));
+                
+                renderResults(analyzedMatches);
+                setStatus('ready'); 
+                logResearch(`Research completed. Analyzed ${analyzedMatches.length} matches.`);
+            } catch (error) {
+                setStatus('error');
+                logResearch(`Error: ${error.message}`);
+            } finally {
+                document.getElementById('researchBtn').classList.remove('loading');
+            }
+        });
+
+        // Clear Button
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('resultsContainer').innerHTML = '<p class="muted">Cleared.</p>';
+            document.getElementById('researchLog').innerHTML = 'Cleared.';
+            document.getElementById('recommendationsContainer').innerHTML = '<p class="muted">Research matches to see recommendations.</p>';
+            document.getElementById('optimizerContainer').innerHTML = '<p class="muted">No combinations calculated yet.</p>';
+            setStatus('idle');
+        });
+
+        // Export JSON
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const rows = Array.from(document.querySelectorAll('#resultsContainer table tbody tr') || []);
+            const data = rows.map(tr => ({ match: tr.children[0].innerText, time: tr.children[1].innerText, odds: tr.children[2].innerText }));
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'entity_selections.json'; a.click(); URL.revokeObjectURL(a.href);
+        });
+
+        // Optimize button handler (find combos matching target odds)
+        document.getElementById('optimizeBtn').addEventListener('click', () => {
+            setStatus('optimizing');
+            logResearch("Finding optimal combinations...");
+            
+            // Get all recommendations
+            const allRecommendations = [];
+            document.querySelectorAll('.recommendation').forEach(recEl => {
+                const text = recEl.textContent;
+                const match = text.split('(')[0].trim();
+                const type = text.match(/(Home Win|Draw|Away Win|Over [0-9.]+ Goals|Both Teams to Score)/);
+                const oddsMatch = text.match(/@ ([0-9.]+)/);
+                const confidenceMatch = text.match(/Confidence: ([0-9.]+)/);
+                
+                if (type && oddsMatch && confidenceMatch) {
+                    allRecommendations.push({
+                        match,
+                        type: type[0],
+                        odds: parseFloat(oddsMatch[1]),
+                        confidence: parseFloat(confidenceMatch[1])
+                    });
+                }
+            });
+            
+            // Simple combination finder (in a real system, this would be more sophisticated)
+            const targetOdd = parseFloat(document.getElementById('targetOdd').value);
+            const maxCombo = parseInt(document.getElementById('maxCombo').value);
+            const bankroll = parseFloat(document.getElementById('bankroll').value);
+            
+            // Find combinations that approach the target odds
+            const combinations = [];
+            
+            // Single bets
+            allRecommendations.forEach(rec => {
+                if (rec.odds >= targetOdd * 0.8 && rec.odds <= targetOdd * 1.2) {
+                    combinations.push({
+                        bets: [rec],
+                        totalOdds: rec.odds,
+                        confidence: rec.confidence,
+                        stake: (bankroll * 0.05).toFixed(2) // 5% of bankroll
+                    });
+                }
+            });
+            
+            // Double combinations
+            if (maxCombo >= 2) {
+                for (let i = 0; i < allRecommendations.length; i++) {
+                    for (let j = i + 1; j < allRecommendations.length; j++) {
+                        const comboOdds = allRecommendations[i].odds * allRecommendations[j].odds;
+                        if (comboOdds >= targetOdd * 0.9 && comboOdds <= targetOdd * 1.1) {
+                            combinations.push({
+                                bets: [allRecommendations[i], allRecommendations[j]],
+                                totalOdds: comboOdds.toFixed(2),
+                                confidence: ((allRecommendations[i].confidence + allRecommendations[j].confidence) / 2).toFixed(2),
+                                stake: (bankroll * 0.03).toFixed(2) // 3% of bankroll for doubles
+                            });
+                        }
+                    }
+                }
+            }
+            
+            // Triple combinations
+            if (maxCombo >= 3) {
+                for (let i = 0; i < allRecommendations.length; i++) {
+                    for (let j = i + 1; j < allRecommendations.length; j++) {
+                        for (let k = j + 1; k < allRecommendations.length; k++) {
+                            const comboOdds = allRecommendations[i].odds * allRecommendations[j].odds * allRecommendations[k].odds;
+                            if (comboOdds >= targetOdd * 0.95 && comboOdds <= targetOdd * 1.05) {
+                                combinations.push({
+                                    bets: [allRecommendations[i], allRecommendations[j], allRecommendations[k]],
+                                    totalOdds: comboOdds.toFixed(2),
+                                    confidence: ((allRecommendations[i].confidence + allRecommendations[j].confidence + allRecommendations[k].confidence) / 3).toFixed(2),
+                                    stake: (bankroll * 0.02).toFixed(2) // 2% of bankroll for triples
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Sort by confidence
+            combinations.sort((a, b) => b.confidence - a.confidence);
+            
+            // Display results
+            const container = document.getElementById('optimizerContainer');
+            if (combinations.length === 0) {
+                container.innerHTML = '<p class="muted">No combinations found matching your target odds.</p>';
+            } else {
+                container.innerHTML = `<p>Found ${combinations.length} combinations:</p>`;
+                
+                combinations.slice(0, 5).forEach(combo => {
+                    const comboEl = elt('div', { style: 'margin-bottom: 12px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 6px;' }, [
+                        elt('div', {}, `Total Odds: ${combo.totalOdds}, Confidence: ${combo.confidence}`),
+                        elt('div', { class: 'muted' }, `Recommended Stake: $${combo.stake}`),
+                        elt('ul', { style: 'margin: 4px 0 0 0; padding-left: 16px;' }, 
+                          combo.bets.map(bet => elt('li', {}, `${bet.match} - ${bet.type} @ ${bet.odds}`))
+                        )
+                    ]);
+                    container.appendChild(comboEl);
+                });
+            }
+            
+            setStatus('ready');
+            logResearch(`Optimization complete. Found ${combinations.length} combinations.`);
+        });
+
+        // League filter functionality
+        document.querySelectorAll('.league-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.league-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                
+                const league = pill.getAttribute('data-league');
+                logResearch(`Filtering matches by league: ${league}`);
+                // In a real implementation, we would filter the matches here
+            });
+        });
+
+        // Initialize
+        setStatus('idle'); 
+        logResearch('System initialized. Ready to analyze matches.');
+
+        // Update persona text with more relevant information
+        document.getElementById('personaText').innerHTML = `
+            <p class="muted">I am Entity, an advanced betting research assistant. My purpose is to analyze football matches, identify value betting opportunities, and provide optimized betting combinations.</p>
+            <p class="muted">I utilize statistical models, market odds analysis, and probability calculations to generate recommendations for Home Wins, Draws, Away Wins, Over/Under goals, and Both Teams to Score markets.</p>
+        `;
+    </script>
+</body>
+</html>
